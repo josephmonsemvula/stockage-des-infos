@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mon Stockage Privé | Joseph Création</title>
+    <style>
+        body { font-family: sans-serif; background: #111; color: white; padding: 20px; }
+        .box { max-width: 800px; margin: auto; background: #222; padding: 20px; border-radius: 10px; border: 2px solid #ffd700; }
+        
+        /* ZONE POUR ÉCRIRE */
+        input, textarea { 
+            width: 100%; padding: 15px; margin-bottom: 10px; 
+            background: #000; color: #ffd700; border: 1px solid #444; 
+            border-radius: 5px; box-sizing: border-box; font-size: 18px; 
+        }
+        
+        button { 
+            width: 100%; padding: 15px; background: #ffd700; color: black; 
+            border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 16px;
+        }
+
+        /* LISTE DES TITRES */
+        .liste { margin-top: 30px; border-top: 1px solid #444; padding-top: 20px; }
+        .item { 
+            background: #333; padding: 15px; margin-bottom: 10px; 
+            border-radius: 5px; cursor: pointer; display: flex; justify-content: space-between;
+        }
+        .item:hover { background: #444; border: 1px solid #ffd700; }
+        .del-btn { background: red; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2 style="color:#ffd700; text-align:center;">JOSEPH CRÉATION : STOCKAGE RAPIDE</h2>
+    
+    <input type="text" id="titre" placeholder="ÉCRIS LE TITRE ICI (Ex: Code Client 01)">
+    <textarea id="contenu" rows="6" placeholder="ÉCRIS TES INFOS OU CODES ICI..."></textarea>
+    <button onclick="enregistrer()">ENREGISTRER MAINTENANT</button>
+
+    <div class="liste">
+        <h3>Tes titres enregistrés :</h3>
+        <input type="text" id="recherche" placeholder="🔍 Chercher un titre..." onkeyup="afficher()" style="font-size: 14px; padding: 10px;">
+        <div id="affichage_liste"></div>
+    </div>
+</div>
+
+<script>
+    // La mémoire du site (Ne se perd jamais)
+    let donnees = JSON.parse(localStorage.getItem('joseph_final_db')) || [];
+
+    window.onload = afficher;
+
+    function enregistrer() {
+        let t = document.getElementById('titre').value;
+        let c = document.getElementById('contenu').value;
+
+        if (t == "" || c == "") {
+            alert("Remplis les deux cases avant d'enregistrer !");
+            return;
+        }
+
+        donnees.push({ t: t, c: c });
+        localStorage.setItem('joseph_final_db', JSON.stringify(donnees));
+        
+        // On vide les cases après enregistrement
+        document.getElementById('titre').value = "";
+        document.getElementById('contenu').value = "";
+        
+        afficher();
+        alert("C'est gardé en mémoire !");
+    }
+
+    function afficher() {
+        let filtre = document.getElementById('recherche').value.toLowerCase();
+        let div_liste = document.getElementById('affichage_liste');
+        div_liste.innerHTML = "";
+
+        donnees.forEach((info, index) => {
+            if (info.t.toLowerCase().includes(filtre)) {
+                div_liste.innerHTML += `
+                    <div class="item" onclick="lire(${index})">
+                        <span><b>${info.t}</b></span>
+                        <button class="del-btn" onclick="supprimer(${index}); event.stopPropagation();">X</button>
+                    </div>
+                `;
+            }
+        });
+    }
+
+    function lire(index) {
+        // Quand tu cliques sur un titre, ça remonte dans les cases pour lire/modifier
+        document.getElementById('titre').value = donnees[index].t;
+        document.getElementById('contenu').value = donnees[index].c;
+        window.scrollTo(0,0); // Remonte la page pour voir les cases
+    }
+
+    function supprimer(index) {
+        if (confirm("Supprimer ce titre ?")) {
+            donnees.splice(index, 1);
+            localStorage.setItem('joseph_final_db', JSON.stringify(donnees));
+            afficher();
+        }
+    }
+</script>
+
+</body>
+</html>
